@@ -1,0 +1,133 @@
+@host = http://localhost:8081
+
+### 1. crear proyecto (esperado: 201)
+POST {{host}}/project
+Content-Type: application/json
+
+{"title":"Tienda web","estimate":1500.50,"description":"Demo","estimatedTime":"2026-12-31","workLevel":"MEDIO","typeWork":"WEB"}
+
+### 2. crear skill (esperado: 201)
+POST {{host}}/skills
+Content-Type: application/json
+
+{"idProject":1,"description":"Kotlin"}
+
+### 3. crear usuario (esperado: 201)
+POST {{host}}/users
+Content-Type: application/json
+
+{"idSkill":1,"fullname":"Ana Pérez","email":"ana@mail.com","contact":"0999999999"}
+
+### 4. árbol completo (esperado: 200)
+GET {{host}}/projectSkills
+
+### 5. listar y obtener por id (esperado: 200)
+GET {{host}}/project
+
+###
+GET {{host}}/project/1
+
+###
+GET {{host}}/skills
+
+###
+GET {{host}}/users
+
+### ---------- ERRORES ESPERADOS ----------
+
+### proyecto sin título (esperado: 400, el mensaje indica el campo 'title')
+POST {{host}}/project
+Content-Type: application/json
+
+{"estimate":10}
+
+### proyecto inexistente (esperado: 404)
+GET {{host}}/project/999
+
+### id con formato inválido (esperado: 400)
+GET {{host}}/project/abc
+
+### skill con proyecto inexistente (esperado: 400)
+POST {{host}}/skills
+Content-Type: application/json
+
+{"idProject":9999,"description":"Java"}
+
+### usuario con skill inexistente (esperado: 400)
+POST {{host}}/users
+Content-Type: application/json
+
+{"idSkill":9999,"fullname":"Luis Gómez","email":"luis@mail.com"}
+
+### usuario con correo inválido (esperado: 400)
+POST {{host}}/users
+Content-Type: application/json
+
+{"idSkill":1,"fullname":"Luis Gómez","email":"no-es-un-correo"}
+
+### usuario con correo repetido (esperado: 409)
+POST {{host}}/users
+Content-Type: application/json
+
+{"idSkill":1,"fullname":"Otra Ana","email":"ana@mail.com"}
+
+### skill repetida en el mismo proyecto (esperado: 409)
+POST {{host}}/skills
+Content-Type: application/json
+
+{"idProject":1,"description":"Kotlin"}
+
+### presupuesto con 3 decimales (esperado: 400)
+POST {{host}}/project
+Content-Type: application/json
+
+{"title":"Demo decimales","estimate":10.555}
+
+### borrar proyecto que tiene skills (esperado: 409)
+DELETE {{host}}/project/1
+
+### borrar skill que tiene usuarios (esperado: 409)
+DELETE {{host}}/skills/1
+
+### ---------- ACTUALIZAR ----------
+
+### PUT proyecto: reemplaza todo (esperado: 200)
+PUT {{host}}/project/1
+Content-Type: application/json
+
+{"title":"Tienda web v2","estimate":2000,"description":"Actualizado","estimatedTime":"2027-01-31","workLevel":"ALTO","typeWork":"WEB"}
+
+### PATCH proyecto: solo cambia lo enviado (esperado: 200)
+PATCH {{host}}/project/1
+Content-Type: application/json
+
+{"description":"Solo cambia la descripción"}
+
+### PATCH usuario (esperado: 200)
+PATCH {{host}}/users/1
+Content-Type: application/json
+
+{"fullname":"Ana María Pérez","status":"INACTIVE"}
+
+### PATCH con status inválido (esperado: 400)
+PATCH {{host}}/users/1
+Content-Type: application/json
+
+{"status":"OTRO"}
+
+### PATCH con correo vacío (esperado: 400)
+PATCH {{host}}/users/1
+Content-Type: application/json
+
+{"email":""}
+
+### ---------- BORRAR ----------
+
+### borrar usuario (esperado: 204)
+DELETE {{host}}/users/1
+
+### borrar skill (esperado: 204)
+DELETE {{host}}/skills/1
+
+### borrar proyecto (esperado: 204)
+DELETE {{host}}/project/1
